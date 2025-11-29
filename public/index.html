@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com" />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&display=swap"
+      rel="stylesheet" />
+    <title>Frontend Mentor | Calculator</title>
+    <link
+      rel="stylesheet"
+      href="output.css" />
+  </head>
+
+  <body
+    class="bg-skin-base h-screen overflow-hidden flex items-center justify-center font-Spartan">
+    <div
+      class="w-full max-w-[480px] h-full max-h-[90vh] flex flex-col justify-between p-4 gap-4">
+      <!-- TOP BAR -->
+      <div class="flex justify-between items-end text-skin-title">
+        <h1 class="text-2xl font-bold text-skin-primary">calc</h1>
+
+        <!-- THEME SWITCHER -->
+        <div class="flex items-end gap-4 text-skin-title">
+          <p class="uppercase text-xs tracking-wider">theme</p>
+
+          <div class="text-xs font-bold flex flex-col text-skin-title">
+            <div class="flex justify-between px-1 mb-1">
+              <span data-theme="1">1</span>
+              <span data-theme="2">2</span>
+              <span data-theme="3">3</span>
+            </div>
+
+            <!-- Toggle Track -->
+            <div
+              id="toggle"
+              class="relative w-16 h-6 rounded-full cursor-pointer bg-skin-keypad">
+              <!-- Toggle Knob -->
+              <div
+                id="knob"
+                class="absolute top-1 left-1 w-4 h-4 rounded-full bg-skin-key-eq transition-all duration-200"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN -->
+      <div
+        id="screen"
+        class="bg-skin-screen text-white text-right p-8 rounded-lg text-3xl leading-5 font-bold overflow-hidden"></div>
+
+      <!-- KEYPAD -->
+      <div class="bg-skin-keypad p-4 rounded-lg grid grid-cols-4 gap-3">
+        <!-- ROW 1 -->
+        <button
+          data-number
+          class="btn">
+          7
+        </button>
+        <button
+          data-number
+          class="btn">
+          8
+        </button>
+        <button
+          data-number
+          class="btn">
+          9
+        </button>
+        <button
+          data-del
+          class="btn-del">
+          DEL
+        </button>
+
+        <!-- ROW 2 -->
+        <button
+          data-number
+          class="btn">
+          4
+        </button>
+        <button
+          data-number
+          class="btn">
+          5
+        </button>
+        <button
+          data-number
+          class="btn">
+          6
+        </button>
+        <button
+          data-operator
+          class="btn">
+          +
+        </button>
+
+        <!-- ROW 3 -->
+        <button
+          data-number
+          class="btn">
+          1
+        </button>
+        <button
+          data-number
+          class="btn">
+          2
+        </button>
+        <button
+          data-number
+          class="btn">
+          3
+        </button>
+        <button
+          data-operator
+          class="btn">
+          -
+        </button>
+
+        <!-- ROW 4 -->
+        <button
+          data-number
+          class="btn">
+          .
+        </button>
+        <button
+          data-number
+          class="btn">
+          0
+        </button>
+        <button
+          data-operator
+          class="btn">
+          /
+        </button>
+        <button
+          data-operator
+          class="btn">
+          *
+        </button>
+
+        <!-- ROW 5 -->
+        <button
+          data-reset
+          class="btn-del col-span-2">
+          RESET
+        </button>
+        <button
+          data-equals
+          class="btn-eq col-span-2">
+          =
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        // Helper logger
+        function lg(...args) {
+          console.log('[CALC]', ...args);
+        }
+
+        // Grab elements
+        const screen = document.querySelector('#screen');
+        const numBtns = Array.from(document.querySelectorAll('[data-number]'));
+        const opBtns = Array.from(document.querySelectorAll('[data-operator]'));
+        const delBtn = document.querySelector('[data-del]');
+        const resetBtn = document.querySelector('[data-reset]');
+        const eqBtn = document.querySelector('[data-equals]');
+        const themeBtns = Array.from(document.querySelectorAll('[data-theme]'));
+
+        // Validate existence
+        const missing = [];
+        if (!screen) missing.push('#screen');
+        if (numBtns.length === 0) missing.push('data-number buttons');
+        if (opBtns.length === 0) missing.push('data-operator buttons');
+        if (!delBtn) missing.push('data-del button');
+        if (!resetBtn) missing.push('data-reset button');
+        if (!eqBtn) missing.push('data-equals button');
+
+        if (missing.length) {
+          lg('ERROR — missing elements:', missing.join(', '));
+          // Also show a visible message on page so you notice without opening console
+          const warn = document.createElement('div');
+          warn.style.cssText =
+            'position:fixed;bottom:10px;left:10px;padding:8px 12px;background:#ffdddd;border:1px solid #ff5b5b;z-index:9999;color:#550000;font-weight:600';
+          warn.textContent = 'Calculator JS: missing -> ' + missing.join(', ');
+          document.body.appendChild(warn);
+          return; // stop: required elements are missing
+        }
+
+        lg('All required elements found. Initializing...');
+
+        // State
+        let current = '';
+        let previous = '';
+        let operator = '';
+        let resetNext = false;
+
+        function updateScreen() {
+          screen.textContent = current === '' ? '0' : current;
+        }
+
+        // Number buttons
+        numBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const v = btn.textContent.trim();
+            lg('number clicked:', v);
+
+            if (resetNext) {
+              current = '';
+              resetNext = false;
+            }
+
+            // prevent multiple decimals
+            if (v === '.' && current.includes('.')) {
+              lg('ignored extra decimal');
+              return;
+            }
+
+            // allow leading zero like "0" then "5" -> "5" (optional)
+            if (current === '0' && v !== '.') current = v;
+            else current += v;
+
+            updateScreen();
+          });
+        });
+
+        // Operator buttons
+        opBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const op = btn.textContent.trim();
+            lg('operator clicked:', op);
+
+            // If no current number, ignore (or allow negative? currently ignore)
+            if (current === '' && previous === '') {
+              lg('no number to operate on, ignoring');
+              return;
+            }
+
+            if (previous !== '' && current !== '') {
+              // chain calculations
+              compute();
+            }
+
+            // If user hit operator immediately after result and resetNext true, treat current as previous
+            if (current !== '') {
+              previous = current;
+            }
+            operator = op;
+            current = '';
+            resetNext = false;
+            updateScreen();
+          });
+        });
+
+        // Equals
+        eqBtn.addEventListener('click', () => {
+          lg('equals clicked');
+          if (previous === '' || current === '' || operator === '') {
+            lg('nothing to compute');
+            return;
+          }
+          compute();
+          operator = '';
+          previous = '';
+          resetNext = true;
+          updateScreen();
+        });
+
+        // Delete
+        delBtn.addEventListener('click', () => {
+          lg('del clicked');
+          if (resetNext) {
+            current = '';
+            resetNext = false;
+          } else {
+            current = current.slice(0, -1);
+          }
+          updateScreen();
+        });
+
+        // Reset
+        resetBtn.addEventListener('click', () => {
+          lg('reset clicked — clearing state');
+          current = '';
+          previous = '';
+          operator = '';
+          resetNext = false;
+          updateScreen();
+        });
+
+        // Calculation logic
+        function compute() {
+          const a = parseFloat(previous);
+          const b = parseFloat(current);
+          if (Number.isNaN(a) || Number.isNaN(b)) {
+            lg('compute: invalid numbers', previous, current);
+            return;
+          }
+          lg('computing:', a, operator, b);
+          let result;
+          switch (operator) {
+            case '+':
+              result = a + b;
+              break;
+            case '-':
+              result = a - b;
+              break;
+            case '*':
+              result = a * b;
+              break;
+            case '/':
+              if (b === 0) {
+                result = 'Error';
+              } else {
+                result = a / b;
+              }
+              break;
+            default:
+              lg('unknown operator', operator);
+              return;
+          }
+          // trim long float results
+          if (typeof result === 'number') {
+            result = Math.round((result + Number.EPSILON) * 1e12) / 1e12;
+          }
+          current = String(result);
+          lg('result ->', current);
+        }
+
+        // Theme switching (optional)
+        themeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const theme = btn.getAttribute('data-theme');
+            lg('theme clicked:', theme);
+            document.body.classList.remove('theme-2', 'theme-3');
+            if (theme && theme !== '1')
+              document.body.classList.add(`theme-${theme}`);
+          });
+        });
+
+        // initial paint
+        updateScreen();
+        lg('Calculator initialized. Try clicking numbers/operators now.');
+      })();
+
+      const toggleTrack = document.getElementById('toggle');
+      const knob = document.getElementById('knob');
+      const body = document.body;
+
+      // Theme numbers can also be clicked
+      document.querySelectorAll('[data-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const theme = btn.getAttribute('data-theme');
+          changeTheme(theme);
+        });
+      });
+
+      // Clicking the toggle track cycles themes
+      toggleTrack.addEventListener('click', () => {
+        let theme = '1';
+
+        if (body.classList.contains('theme-1')) theme = '2';
+        else if (body.classList.contains('theme-2')) theme = '3';
+        else theme = '1';
+
+        changeTheme(theme);
+      });
+
+      function changeTheme(theme) {
+        body.classList.remove('theme-1', 'theme-2', 'theme-3');
+
+        if (theme !== '1') body.classList.add(`theme-${theme}`);
+        else body.classList.add('theme-1');
+
+        // knob automatically moves because of CSS
+      }
+
+      // Set default theme on load
+      changeTheme('1');
+    </script>
+  </body>
+</html>

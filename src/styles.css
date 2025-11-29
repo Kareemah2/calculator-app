@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* THEME 1 – Blue */
+:root {
+  --main-bg: hsl(222, 26%, 31%);
+  --keypad-bg: hsl(223, 31%, 20%);
+  --screen-bg: hsl(224, 36%, 15%);
+
+  --key-bg: hsl(30, 25%, 89%);
+  --key-shadow: hsl(28, 16%, 65%);
+
+  --key-bg-del: hsl(225, 21%, 49%);
+  --key-shadow-del: hsl(224, 28%, 35%);
+
+  --key-bg-eq: hsl(6, 63%, 50%);
+  --key-shadow-eq: hsl(6, 70%, 34%);
+
+  --text-primary: white;
+  --text-dark: hsl(221, 14%, 31%);
+  --text-title: white;
+}
+
+/* THEME 2 – Light */
+.theme-2 {
+  --main-bg: hsl(0, 0%, 90%);
+  --keypad-bg: hsl(0, 5%, 81%);
+  --screen-bg: hsl(0, 0%, 93%);
+
+  --key-bg: hsl(45, 7%, 89%);
+  --key-shadow: hsl(35, 11%, 61%);
+
+  --key-bg-del: hsl(185, 42%, 37%);
+  --key-shadow-del: hsl(185, 58%, 25%);
+
+  --key-bg-eq: hsl(25, 98%, 40%);
+  --key-shadow-eq: hsl(25, 99%, 27%);
+
+  --text-primary: white;
+  --text-dark: hsl(60, 10%, 19%);
+  --text-title: hsl(60, 10%, 19%);
+}
+
+/* THEME 3 – Purple */
+.theme-3 {
+  --main-bg: hsl(268, 75%, 9%);
+  --keypad-bg: hsl(268, 71%, 12%);
+  --screen-bg: hsl(268, 71%, 12%);
+
+  --key-bg: hsl(268, 47%, 21%);
+  --key-shadow: hsl(290, 70%, 36%);
+
+  --key-bg-del: hsl(281, 89%, 26%);
+  --key-shadow-del: hsl(285, 91%, 52%);
+
+  --key-bg-eq: hsl(176, 100%, 44%);
+  --key-shadow-eq: hsl(177, 92%, 70%);
+
+  --text-primary: white;
+  --text-dark: hsl(52, 100%, 62%);
+  --text-title: hsl(52, 100%, 62%);
+}
+
+/* Button Shortcuts */
+.btn {
+  @apply bg-skin-key-base shadow-key-shadow-base text-skin-key-base
+         py-3 text-4xl rounded-lg transition-all duration-150;
+}
+
+.btn-del {
+  @apply bg-skin-key-del shadow-key-shadow-del text-skin-key-del
+         py-3 text-2xl rounded-lg transition-all duration-150;
+}
+
+.btn-eq {
+  @apply bg-skin-key-eq shadow-key-shadow-eq text-skin-key-eq
+         py-3 text-3xl rounded-lg transition-all duration-150;
+}
+
+.btn:hover {
+  filter: brightness(1.15);
+}
+
+.btn-del:hover {
+  filter: brightness(1.15);
+}
+.btn-eq:hover {
+  filter: brightness(1.15);
+}
+
+/* Toggle positions */
+.theme-1 #knob {
+  left: 4px;
+}
+
+.theme-2 #knob {
+  left: calc(50% - 8px);
+}
+
+.theme-3 #knob {
+  left: calc(100% - 20px);
+}
